@@ -298,6 +298,11 @@ def question_scorer(model_answer: str, ground_truth: Any, question_context: str 
         if abs(gt_val - model_val) < 1e-6 and model_multiplier == 1.0:
             return True
 
+    # Numeric comparisons above already handle units and explanations. Text
+    # matching would drop the sign or accept a prefix like 2 in 200.
+    if re.fullmatch(r'[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?', ground_truth_str.strip()):
+        return False
+
     if any(char in ground_truth_str for char in [",", ";"]):
         gt_elements = [normalize_str(elem, remove_punct=True) for elem in re.split(r'[,;]\s*', ground_truth_str) if elem.strip()]
         normalized_model_answer_for_list = normalize_str(model_answer_str, remove_punct=True)
